@@ -1,0 +1,33 @@
+# Lintasan line follower (satuan meter dan derajat)
+# Lantai 8 x 8 m berpusat di (0,0), tekstur 2048 x 2048 piksel (~3,9 mm/piksel)
+floor 8.0 2048
+# Lebar garis hitam (seperti lakban 3 cm)
+width 0.03
+# Titik awal dan arah awal (0 = menghadap +x)
+start -1.5 -3.0 0
+
+S 0.6        # A. lurus start
+P 0.20       # B. logo kapasitor: pelat 1
+G 0.10       #    celah tanpa garis
+P 0.20       #    pelat 2
+S 2.62       #    lurus bawah
+L 0.7 90     # C. tikungan lebar
+S 0.5
+L 0.2 90     # D. zig-zag siku tajam
+S 0.5
+R 0.2 90
+S 1.0
+L 0.7 90     # E. tikungan lebar
+S 0.6        # F. angka 2: garis dasar
+R 0.08 135   #    sudut lancip 135 derajat
+S 1.2        #    garis miring
+L 0.6 225    #    lengkung atas angka 2
+S 0.2
+R 0.4 90     # G. keluar dari angka 2
+S 1.288      #    lurus atas
+L 0.6 90     # H. tikungan lebar
+R 0.5 45     # I. gelombang
+L 0.5 90
+R 0.5 45
+S 1.395      #    lurus kiri
+L 0.7 90     # J. tikungan terakhir, kembali ke start
