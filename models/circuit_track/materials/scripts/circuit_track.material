@@ -1,0 +1,13 @@
+material circuit_track/Track
+{
+  technique
+  {
+    pass
+    {
+      texture_unit
+      {
+        texture circuit_track.png
+      }
+    }
+  }
+}

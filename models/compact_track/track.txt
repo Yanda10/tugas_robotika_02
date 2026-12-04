@@ -1,0 +1,57 @@
+# Lintasan ringkas "RLC+" (satuan meter dan derajat)
+# Lantai 3 x 3 m berpusat di (0,0), tekstur 1024 x 1024 piksel (~2,9 mm/piksel)
+floor 3.0 1024
+width 0.03
+start -0.24 -0.73 0
+
+S 0.4        # lurus start (cukup panjang supaya robot stabil sebelum kapasitor)
+P 0.20       # 1. kapasitor: pelat 1
+G 0.10       #    celah
+P 0.20       #    pelat 2
+S 0.25
+S 0.06       # 2. garis putus-putus: 5 potong 6 cm, celah 4 cm
+G 0.04
+S 0.06
+G 0.04
+S 0.06
+G 0.04
+S 0.06
+G 0.04
+S 0.06
+G 0.04
+S 0.2
+L 0.05 90    # 3. siku kanan bawah
+S 0.2
+R 0.03 90    # 4. induktor: 4 lilitan, lembah tiap 22 cm
+L 0.08 180
+R 0.03 180
+L 0.08 180
+R 0.03 180
+L 0.08 180
+R 0.03 180
+L 0.08 180
+R 0.03 90
+S 0.2
+L 0.25 90    #    tikungan kanan atas
+S 0.15
+L 0.05 60    # 5. resistor: zig-zag
+S 0.15
+R 0.05 120
+S 0.15
+L 0.05 120
+S 0.15
+R 0.05 120
+S 0.15
+L 0.05 60
+S 0.25
+L 0.06 135   # 6. takikan "Z": dua sudut lancip 135 derajat
+S 0.22
+R 0.06 135
+S 0.924
+L 0.05 90    # 7. siku kiri atas
+S 0.45
+R 0.2 270    # 8. loop: memutar 270 derajat lalu memotong garis sendiri
+S 0.45       #    melewati persilangan
+R 0.2 90
+S 0.47
+L 0.25 90    #    tikungan kiri bawah, kembali ke start

@@ -1,0 +1,39 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+  <model name="circuit_track">
+    <static>true</static>
+    <link name="track_link">
+      <collision name="collision">
+        <geometry>
+          <plane>
+            <normal>0 0 1</normal>
+            <size>4.5 4.5</size>
+          </plane>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>100</mu>
+              <mu2>50</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="visual">
+        <geometry>
+          <plane>
+            <normal>0 0 1</normal>
+            <size>4.5 4.5</size>
+          </plane>
+        </geometry>
+        <material>
+          <script>
+            <uri>model://circuit_track/materials/scripts</uri>
+            <uri>model://circuit_track/materials/textures</uri>
+            <name>circuit_track/Track</name>
+          </script>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

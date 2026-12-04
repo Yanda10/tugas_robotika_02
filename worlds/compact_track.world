@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <world name="compact_track">
+    <!-- Cahaya dari atas, tanpa bayangan supaya lantai terang merata -->
+    <light type="directional" name="sun">
+      <cast_shadows>false</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <specular>0.1 0.1 0.1 1</specular>
+      <direction>-0.3 0.2 -1</direction>
+    </light>
+
+    <!-- Lantai dengan lintasan garis -->
+    <include>
+      <uri>model://compact_track</uri>
+    </include>
+
+    <physics type="ode">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1</real_time_factor>
+      <real_time_update_rate>1000</real_time_update_rate>
+    </physics>
+
+    <scene>
+      <ambient>0.6 0.6 0.6 1</ambient>
+      <background>0.75 0.8 0.85 1</background>
+      <shadows>false</shadows>
+      <grid>false</grid>
+    </scene>
+
+    <!-- Posisi kamera awal: memandang seluruh lintasan dari atas-depan -->
+    <gui>
+      <camera name="user_camera">
+        <pose>0 -2.6 2.6 0 0.8 1.5708</pose>
+      </camera>
+    </gui>
+  </world>
+</sdf>

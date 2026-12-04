@@ -1,0 +1,18 @@
+material LF/Track
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1 1
+      diffuse 1 1 1 1
+      specular 0 0 0 1
+      texture_unit
+      {
+        texture track.png
+        filtering anisotropic
+        max_anisotropy 16
+      }
+    }
+  }
+}

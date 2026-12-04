@@ -1,0 +1,17 @@
+# Parameter untuk lintasan besar (lf_track), robot CAD
+line_follower:
+  ros__parameters:
+    base_speed: 0.25      # kecepatan maju di lintasan lurus (m/s)
+    min_speed: 0.05       # kecepatan minimum di tikungan (m/s)
+    kp: 90.0
+    ki: 0.0
+    kd: 3.0
+    max_turn: 4.0         # batas kecepatan putar (rad/s)
+    white_level: 900.0    # nilai ADC rata-rata di lantai putih
+    black_level: 100.0    # nilai ADC rata-rata di garis hitam
+    sensor_spacing: 0.03  # jarak antar sensor (m), sama dengan ir_pitch di launch
+    lost_threshold: 0.2   # di bawah ini dianggap garis hilang
+    search_turn: 2.0      # kecepatan putar saat mencari garis (rad/s)
+    gap_center: 0.012     # |error| di bawah ini dianggap robot lurus di tengah garis (m)
+    gap_max: 0.25         # jarak maksimum jalan lurus menyeberang celah (m)
+    gap_speed: 0.7        # kecepatan saat menyeberang celah (x base_speed)
