@@ -1,0 +1,174 @@
+<?xml version="1.0"?>
+<!-- Robot line follower dari model CAD SolidWorks (Assem2.STEP):
+     differential drive 2 motor Mabuchi + gear, papan sensor berbentuk chevron di depan,
+     5 sensor IR (fotodioda) mengikuti lengkung papan sensor. -->
+<robot name="lf_robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ===== Argumen dari launch (berbeda per lintasan) ===== -->
+  <xacro:arg name="ir_pitch" default="0.03"/>     <!-- jarak antar sensor (m) -->
+  <xacro:arg name="track_uri" default="model://lf_track/track.txt"/>  <!-- lintasan track.txt -->
+  <xacro:arg name="track_pgm" default=""/>        <!-- diisi = lintasan dari gambar PGM -->
+  <xacro:arg name="track_size" default="8.0"/>    <!-- sisi lantai gambar PGM (m) -->
+  <xacro:arg name="mesh" default="sedang"/>        <!-- detail mesh: ringan | sedang | maks -->
+  <xacro:property name="mesh_q" value="$(arg mesh)"/>
+
+  <!-- ===== Ukuran dari CAD (meter, relatif pusat poros roda) ===== -->
+  <xacro:property name="wheel_r" value="0.0231"/>     <!-- jari-jari ban -->
+  <xacro:property name="wheel_w" value="0.019"/>      <!-- lebar ban -->
+  <xacro:property name="wheel_sep" value="0.1534"/>   <!-- jarak antar roda -->
+  <xacro:property name="ir_pitch" value="$(arg ir_pitch)"/>
+  <xacro:property name="ir_x_in" value="0.130"/>      <!-- 3 sensor tengah: bagian rata papan chevron -->
+  <xacro:property name="ir_x_out" value="0.122"/>     <!-- 2 sensor luar: papan melengkung ke belakang -->
+  <xacro:property name="ir_h" value="0.006"/>         <!-- tinggi sensor (bawah PCB) dari lantai -->
+  <xacro:property name="caster_r" value="0.003"/>
+
+  <!-- ===== Badan ===== -->
+  <link name="base_footprint"/>
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 ${wheel_r}"/>
+  </joint>
+
+  <link name="base_link">
+    <!-- Tampilan: mesh CAD berwarna (rangka, dudukan motor, motor, gear, papan sensor, LCD) -->
+    <visual>
+      <geometry><mesh filename="package://lf_sim/meshes/badan_${mesh_q}.dae"/></geometry>
+    </visual>
+    <!-- Tabrakan: kotak sederhana supaya fisika ringan; papan sensor tidak diberi
+         collision supaya tidak bergesekan dengan lantai (jaraknya hanya 2 mm) -->
+    <collision>
+      <origin xyz="0.035 0 0.014"/>
+      <geometry><box size="0.12 0.12 0.06"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.04 0 0.01"/>
+      <mass value="0.6"/>
+      <inertia ixx="${0.6*(0.14*0.14+0.07*0.07)/12}" ixy="0" ixz="0"
+               iyy="${0.6*(0.18*0.18+0.07*0.07)/12}" iyz="0"
+               izz="${0.6*(0.18*0.18+0.14*0.14)/12}"/>
+    </inertial>
+  </link>
+
+  <!-- ===== Roda (mesh velg + ban dari CAD) ===== -->
+  <xacro:macro name="wheel" params="side y mesh">
+    <link name="${side}_wheel">
+      <visual>
+        <geometry><mesh filename="package://lf_sim/meshes/${mesh}_${mesh_q}.dae"/></geometry>
+      </visual>
+      <collision>
+        <origin rpy="${pi/2} 0 0"/>
+        <geometry><cylinder radius="${wheel_r}" length="${wheel_w}"/></geometry>
+      </collision>
+      <inertial>
+        <mass value="0.03"/>
+        <inertia ixx="${0.03*(3*wheel_r*wheel_r+wheel_w*wheel_w)/12}" ixy="0" ixz="0"
+                 iyy="${0.03*wheel_r*wheel_r/2}" iyz="0"
+                 izz="${0.03*(3*wheel_r*wheel_r+wheel_w*wheel_w)/12}"/>
+      </inertial>
+    </link>
+    <joint name="${side}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${side}_wheel"/>
+      <origin xyz="0 ${y} 0"/>
+      <axis xyz="0 1 0"/>
+    </joint>
+    <gazebo reference="${side}_wheel">
+      <mu1>1.0</mu1><mu2>1.0</mu2><kp>1e6</kp><kd>100</kd>
+    </gazebo>
+  </xacro:macro>
+  <xacro:wheel side="left" y="${wheel_sep/2}" mesh="roda_kiri"/>
+  <xacro:wheel side="right" y="${-wheel_sep/2}" mesh="roda_kanan"/>
+
+  <!-- ===== Caster tak terlihat di bawah papan sensor =====
+       Model CAD tidak punya titik tumpu depan; bola kecil tanpa gesekan ini
+       menahan papan sensor tetap 6 mm di atas lantai. -->
+  <link name="caster">
+    <collision><geometry><sphere radius="${caster_r}"/></geometry></collision>
+    <inertial>
+      <mass value="0.005"/>
+      <inertia ixx="1e-8" ixy="0" ixz="0" iyy="1e-8" iyz="0" izz="1e-8"/>
+    </inertial>
+  </link>
+  <joint name="caster_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="caster"/>
+    <origin xyz="0.10 0 ${-wheel_r + caster_r}"/>
+  </joint>
+  <gazebo reference="caster"><mu1>0.0</mu1><mu2>0.0</mu2></gazebo>
+
+  <!-- ===== Sensor IR: titik merah di atas PCB + frame TF ===== -->
+  <!-- Origin link ir_N = titik penginderaan di bawah PCB -->
+  <xacro:macro name="ir_sensor" params="idx x y">
+    <link name="ir_${idx}">
+      <visual>
+        <origin xyz="0 0 0.0065"/>
+        <geometry><cylinder radius="0.003" length="0.002"/></geometry>
+        <material name="red"><color rgba="0.9 0.1 0.1 1"/></material>
+      </visual>
+      <inertial>
+        <mass value="0.0005"/>
+        <inertia ixx="1e-9" ixy="0" ixz="0" iyy="1e-9" iyz="0" izz="1e-9"/>
+      </inertial>
+    </link>
+    <joint name="ir_${idx}_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="ir_${idx}"/>
+      <origin xyz="${x} ${y} ${ir_h - wheel_r}"/>
+    </joint>
+    <gazebo reference="ir_${idx}"><material>Gazebo/Red</material></gazebo>
+  </xacro:macro>
+  <!-- indeks 0 = paling kiri (+y) -->
+  <xacro:ir_sensor idx="0" x="${ir_x_out}" y="${2*ir_pitch}"/>
+  <xacro:ir_sensor idx="1" x="${ir_x_in}" y="${ir_pitch}"/>
+  <xacro:ir_sensor idx="2" x="${ir_x_in}" y="0"/>
+  <xacro:ir_sensor idx="3" x="${ir_x_in}" y="${-ir_pitch}"/>
+  <xacro:ir_sensor idx="4" x="${ir_x_out}" y="${-2*ir_pitch}"/>
+
+  <!-- ===== Plugin Gazebo ===== -->
+  <gazebo>
+    <!-- Plugin buatan sendiri: larik sensor IR reflektif -->
+    <plugin name="ir_array" filename="libir_array_plugin.so">
+      <link_name>base_footprint</link_name>
+      <track_uri>$(arg track_uri)</track_uri>
+      <track_pgm>$(arg track_pgm)</track_pgm>
+      <track_size>$(arg track_size)</track_size>
+      <topic>ir_sensors</topic>
+      <update_rate>100</update_rate>
+      <spot_radius>0.0032</spot_radius>
+      <nominal_height>${ir_h}</nominal_height>
+      <max_height>0.025</max_height>
+      <reflect_white>0.90</reflect_white>
+      <reflect_black>0.08</reflect_black>
+      <noise_stddev>15</noise_stddev>
+      <!-- posisi sensor relatif base_footprint (x y z), urut kiri ke kanan -->
+      <sensor>${ir_x_out} ${2*ir_pitch} ${ir_h}</sensor>
+      <sensor>${ir_x_in} ${ir_pitch} ${ir_h}</sensor>
+      <sensor>${ir_x_in} 0 ${ir_h}</sensor>
+      <sensor>${ir_x_in} ${-ir_pitch} ${ir_h}</sensor>
+      <sensor>${ir_x_out} ${-2*ir_pitch} ${ir_h}</sensor>
+    </plugin>
+
+    <!-- Penggerak differential drive bawaan gazebo_ros -->
+    <plugin name="diff_drive" filename="libgazebo_ros_diff_drive.so">
+      <update_rate>50</update_rate>
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <wheel_separation>${wheel_sep}</wheel_separation>
+      <wheel_diameter>${2*wheel_r}</wheel_diameter>
+      <max_wheel_torque>2.0</max_wheel_torque>
+      <max_wheel_acceleration>30.0</max_wheel_acceleration>
+      <publish_odom>true</publish_odom>
+      <publish_odom_tf>true</publish_odom_tf>
+      <publish_wheel_tf>false</publish_wheel_tf>
+      <odometry_frame>odom</odometry_frame>
+      <robot_base_frame>base_footprint</robot_base_frame>
+    </plugin>
+
+    <plugin name="joint_states" filename="libgazebo_ros_joint_state_publisher.so">
+      <update_rate>30</update_rate>
+      <joint_name>left_wheel_joint</joint_name>
+      <joint_name>right_wheel_joint</joint_name>
+    </plugin>
+  </gazebo>
+</robot>
